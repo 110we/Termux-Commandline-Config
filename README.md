@@ -32,7 +32,19 @@
 
 ## 🚀 快速安装
 
-### 方法一：直接下载
+### 方法一：一键安装脚本（推荐）
+会自动将原有 `~/.bashrc` 备份到 `~/.termux_config_backups/`，并同时安装 `.bashrc` 与 `tool.sh` 智能工具箱：
+```bash
+git clone https://github.com/110we/Termux-Commandline-Config.git
+cd Termux-Commandline-Config
+bash install.sh
+source ~/.bashrc
+```
+常用选项：
+- `bash install.sh --no-tool`：仅安装 `.bashrc`，不安装 `tool.sh`
+- `bash install.sh --uninstall`：卸载配置并自动从最近一次备份恢复 `~/.bashrc`
+
+### 方法二：直接下载
 ```bash
 # 下载配置文件
 wget https://raw.githubusercontent.com/110we/Termux-Commandline-Config/main/.bashrc

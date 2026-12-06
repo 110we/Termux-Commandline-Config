@@ -11,18 +11,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check Bash syntax
-        run: |
-          bash -n tool.sh
-          bash -n .bashrc
-      - name: Smoke test tool.sh install and translation
-        run: |
-          TMP_HOME=$(mktemp -d)
-          HOME="$TMP_HOME" bash tool.sh
-          bash -n "$TMP_HOME/.termux_tool/tool.sh"
-          HOME="$TMP_HOME" bash -c '
-            source "$HOME/.termux_tool/tool.sh"
-            out=$(explain "No such file or directory")
-            echo "$out"
-            echo "$out" | grep -q "文件或目录不存在"
-          '
+      - name: Run full test suite
+        run: bash tests/test_all.sh
