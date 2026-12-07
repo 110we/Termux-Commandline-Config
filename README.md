@@ -375,3 +375,7 @@ tool_help      # 查看所有命令
 run ls /tmp    # 测试报错翻译
 toggle_err     # 开关自动翻译
 ```
+
+## 发行版
+
+- 最新正式发行版：[`v1.0.0`](https://github.com/110we/Termux-Commandline-Config/releases/tag/v1.0.0)（含完整发行包与 `SHA256SUMS.txt` 校验清单）。
