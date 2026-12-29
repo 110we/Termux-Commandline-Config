@@ -22,6 +22,11 @@ TCC_DICT_ENTRIES=(
 'chmod|权限|chmod|修改文件权限|数字或符号权限模式|chmod u+x script.sh|chmod u+x script.sh|write'
 'git status|开发工具|git status|查看 Git 工作区状态|在仓库目录中运行|git status --short|git status --short|read'
 'curl|网络|curl|向 URL 发起网络请求并输出响应|-I 仅请求响应头；-L 跟随跳转|curl -I https://example.com|curl -I https://example.com|network'
+'printf|代码片段|printf|格式化输出文本或变量|%s 字符串；%d 整数；\\n 换行|printf hello|printf hello|read'
+'变量赋值|Bash 代码|变量赋值|创建并使用 Shell 变量|赋值时不加美元符号；读取时使用美元符号|name=world; printf world|name=world; printf world|read'
+'条件判断|Bash 代码|if 条件判断|根据条件执行不同分支|if 条件; then 命令; fi|if test -d HOME; then pwd; fi|if test -d HOME; then pwd; fi|read'
+'循环|Bash 代码|for 循环|按列表逐项执行命令|for item in 列表; do 命令; done|for item in a b c; do printf item; done|for item in a b c; do printf item; done|read'
+'函数|Bash 代码|函数定义|把一组命令封装为可重复调用的函数|函数名后跟括号和代码块|hello(){ pwd; }; hello|hello(){ pwd; }; hello|read'
 );
 tcc_dict_find() {
   local query=${1:-} entry id category command description args example template risk
