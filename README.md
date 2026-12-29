@@ -8,7 +8,7 @@
 2. Selects a conservative platform profile for Termux, Android shells, Linux, macOS, BSD, or generic Unix.
 3. Generates reviewable Bash code based on detected capabilities.
 4. Validates generated code with `bash -n`, backs up an existing generated profile, and only applies it after an explicit command.
-5. Supports restoring the latest profile backup.
+5. Supports restoring the latest profile backup.\n6. Provides a Chinese command/code dictionary and an interactive command assembly studio with syntax pre-check and explicit execution confirmation.
 
 ## Zero-dependency policy
 
@@ -44,7 +44,7 @@ tcc adapt --restore
 - `tcc adapt --apply` syntax-checks generated code, backs up the previous generated profile, then atomically replaces only TCC's generated profile.
 - `tcc adapt --restore` restores the latest backup and preserves the current profile as a pre-restore copy.
 
-The generated profile is loaded by the next new Bash session. It uses conservative interactive history defaults only when the user has not already set them. It does not change PATH, shell startup files, system files, permissions, or root state.
+### Chinese dictionary and command studio\n\n- `tcc dict list [category]` lists built-in command and Bash-code entries.\n- `tcc dict search <keyword>` searches command names, categories, and Chinese explanations.\n- `tcc dict show <id>` shows purpose, parameter notes, example, and risk label.\n- `tcc studio` lets users assemble selected entries by typing their IDs, then runs `bash -n` against the assembled script and displays the result.\n- Execution is never automatic: it requires two explicit confirmation phrases. The current pre-run stage checks shell syntax only; it does not sandbox commands or guarantee that runtime side effects are safe. Review the script before authorizing it.\n\nThe generated profile is loaded by the next new Bash session. It uses conservative interactive history defaults only when the user has not already set them. It does not change PATH, shell startup files, system files, permissions, or root state.
 
 ## Uninstall
 
