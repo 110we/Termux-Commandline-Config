@@ -27,7 +27,7 @@ tcc_adapt_command() {
     --show) tcc_generate_profile ;;
     --diff)
       if [[ -f $target ]] && command -v diff >/dev/null 2>&1; then
-        diff -u --label installed-profile "$target" --label detected-profile <(tcc_generate_profile) || [[ $? -eq 1 ]]
+        diff -u "$target" <(tcc_generate_profile) || [[ $? -eq 1 ]]
       else
         printf 'No comparable installed profile or diff utility; showing generated code.\n'
         tcc_generate_profile
@@ -50,10 +50,11 @@ tcc_adapt_command() {
     --restore)
       [[ -d $TCC_CONFIG_DIR && -w $TCC_CONFIG_DIR ]] || { printf 'TCC: config directory unavailable or not writable.\n' >&2; return 1; }
       local backups=( "$target".bak.* )
-      local latest=
-      local item
+      local latest= item stamp
       for item in "${backups[@]}"; do [[ -f $item ]] && latest=$item; done
       [[ -n $latest ]] || { printf 'No profile backup exists.\n' >&2; return 1; }
+      stamp=$(date +%Y%m%d%H%M%S 2>/dev/null) || stamp=unknown
+      cp -p "$target" "$target.pre-restore.$stamp.$$" 2>/dev/null || :
       cp -p "$latest" "$target" || return 1
       printf 'Restored profile from: %s\n' "$latest"
       ;;
