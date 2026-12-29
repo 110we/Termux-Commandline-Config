@@ -63,7 +63,8 @@ tcc_dict_command() {
   esac
 }
 tcc_studio() {
-  local entry id category command description args example template risk answer file high_risk=0
+  local entry id category command description args example template risk answer file
+  local high_risk=0 selected=0
   [[ -d $TCC_CONFIG_DIR ]] || { printf '请先运行 tcc install。\n' >&2; return 1; }
   file="$TCC_CONFIG_DIR/studio.$$.sh"
   (umask 077; printf '#!/usr/bin/env bash\nset -e\n\n' > "$file") || return 1
@@ -74,31 +75,41 @@ tcc_studio() {
     IFS= read -r answer || break
     [[ $answer == done ]] && break
     local matched=0
-    for entry in "${TCC_DICT_ENTRIES[@]}"; do
+    for entry in "\${TCC_DICT_ENTRIES[@]}"; do
       IFS='|' read -r id category command description args example template risk <<< "$entry"
       if [[ $id == "$answer" ]]; then
         printf '%s\n' "$template" >> "$file"
-        printf '已加入：%s（%s）\n' "$command" "$description"
+        printf '已加入：%s（%s）[风险：%s]\n' "$command" "$description" "$risk"
+        [[ $risk == read || $risk == session ]] || high_risk=1
+        selected=$((selected + 1))
         matched=1
         break
       fi
     done
     [[ $matched == 1 ]] || printf '编号不存在，请从列表中选择。\n'
   done
+  if [[ $selected == 0 ]]; then
+    rm -f "$file"
+    printf '没有选择任何条目，已退出。\n'
+    return 0
+  fi
   if ! bash -n "$file"; then
     printf '语法检查失败；不会执行。文件保留：%s\n' "$file" >&2
     return 1
   fi
   printf '\n语法检查：通过\n组装结果：\n'
   cat "$file"
-  printf '\n预跑说明：当前版本只做语法预检，不会模拟命令副作用。\n'
+  printf '\n预跑说明：当前版本进行 Bash 语法预检；不会在隔离环境中模拟命令副作用。\n'
+  if [[ $high_risk == 1 ]]; then
+    printf '注意：组装内容包含写入、联网或高风险操作，请逐行审阅。\n'
+  fi
   printf '如需执行，请输入“授权执行”；其他输入均取消：'
   IFS= read -r answer || answer=
   if [[ $answer == '授权执行' ]]; then
     if [[ $high_risk == 1 ]]; then
       printf '该脚本包含非只读操作。确认已检查影响范围后输入“我已检查风险”：'
       IFS= read -r answer || answer=
-      [[ $answer == '我已检查风险' ]] || { printf '已取消执行。\\n'; return 0; }
+      [[ $answer == '我已检查风险' ]] || { printf '已取消执行。\n'; return 0; }
     fi
     printf '即将执行上方脚本。再次输入“确认执行”继续：'
     IFS= read -r answer || answer=
