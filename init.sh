@@ -1,7 +1,7 @@
 # TCC entry point. Safe to source repeatedly.
 [[ ${TCC_INITIALIZED:-0} == 1 ]] && return 0
 TCC_INITIALIZED=1
-TCC_VERSION=2.0.0
+TCC_VERSION=2.1.0
 TCC_CONFIG_DIR="${HOME}/.termux-commandline-config"
 TCC_INSTALL_DIR="${BASH_SOURCE[0]%/*}"
 [[ "$TCC_INSTALL_DIR" == "${BASH_SOURCE[0]}" ]] && TCC_INSTALL_DIR=.
