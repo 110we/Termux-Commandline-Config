@@ -1,47 +1,50 @@
 # Termux-Commandline-Config
 
-**TCC** is a zero-external-dependency Bash environment detector and configuration adapter for Termux and compatible Unix-like shells.
+**TCC 2.1.0** is a zero-external-dependency Bash environment detector and configuration adaptation engine for Termux and compatible Unix-like shells.
 
-## Principles
+## What it does
 
-- No Python, Node.js, Ruby, package manager, network download, or third-party runtime is required.
-- Runs with Bash; optional system commands are detected, never installed.
-- Detects the current environment before generating a configuration fragment.
-- Prints generated code by default. Writing it requires the explicit `tcc adapt --apply` command.
-- Installation adds a clearly marked loader block to `~/.bashrc`; it does not replace the user's existing configuration.
-- Uninstallation removes only the marked loader block and TCC's own directory.
+1. Detects OS/kernel, architecture, Bash version, Termux/Android markers, writable HOME, package-manager presence, and optional command capabilities.
+2. Selects a conservative platform profile for Termux, Android shells, Linux, macOS, BSD, or generic Unix.
+3. Generates reviewable Bash code based on detected capabilities.
+4. Validates generated code with `bash -n`, backs up an existing generated profile, and only applies it after an explicit command.
+5. Supports restoring the latest profile backup.
+
+## Zero-dependency policy
+
+- No Python, Node.js, Ruby, third-party runtime, network fetch, or package installation.
+- Bash is the runtime. Common base utilities such as `uname`, `command`, `cp`, `mv`, and `date` are used where available.
+- Optional commands such as `getprop`, `pkg`, `git`, `curl`, `awk`, `sed`, `tar`, and `openssl` are detected, never installed.
+- TCC never runs a package manager or requests root privileges.
 
 ## Install
 
-Clone or download this repository, then run:
+Clone or download the repository, then run:
 
 ```bash
 bash install.sh
 ```
 
-Start a new Bash session and run:
+The installer copies TCC into `~/.termux-commandline-config` and adds one marked loader block to `~/.bashrc`. Existing user configuration is retained.
+
+## Commands
 
 ```bash
 tcc help
 tcc detect
 tcc doctor
-```
-
-## Environment adaptation
-
-Preview the generated shell code:
-
-```bash
 tcc adapt
-```
-
-Save it to `~/.termux-commandline-config/environment.generated.sh`:
-
-```bash
+tcc adapt --diff
 tcc adapt --apply
+tcc adapt --restore
 ```
 
-The generated file is loaded by the next new Bash session. TCC does not overwrite `.bashrc`, `.profile`, or other user files beyond adding/removing its own marked loader block.
+- `tcc adapt` prints generated code; it does not write files.
+- `tcc adapt --diff` compares generated code with the installed profile when `diff` is available.
+- `tcc adapt --apply` syntax-checks generated code, backs up the previous generated profile, then atomically replaces only TCC's generated profile.
+- `tcc adapt --restore` restores the latest backup and preserves the current profile as a pre-restore copy.
+
+The generated profile is loaded by the next new Bash session. It uses conservative interactive history defaults only when the user has not already set them. It does not change PATH, shell startup files, system files, permissions, or root state.
 
 ## Uninstall
 
@@ -49,19 +52,15 @@ The generated file is loaded by the next new Bash session. TCC does not overwrit
 bash install.sh --uninstall
 ```
 
+Uninstall removes only the marked loader block and TCC's own directory.
+
 ## Runtime requirements
 
 - Bash 4.0 or newer is recommended.
-- Core features use Bash builtins and standard utilities available in typical Termux/Linux environments.
-- `getprop`, `pkg`, `git`, and `curl` are optional capabilities. Their absence does not block installation or basic operation.
-- No package installation is attempted.
+- Real Termux/Android device testing is still required for platform-specific behavior. CI tests use an isolated Linux environment and simulated Termux environment markers.
 
 ## Tests
-
-Run:
 
 ```bash
 bash tests/test_all.sh
 ```
-
-Tests run in an isolated temporary HOME. A successful local test does not replace validation on a real Android/Termux device.
