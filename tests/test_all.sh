@@ -1,32 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TMP_HOME="$(mktemp -d)"
-trap 'rm -rf "$TMP_HOME"' EXIT
-
-echo "[1/4] Checking Bash syntax..."
-bash -n "${REPO_DIR}/.bashrc"
-bash -n "${REPO_DIR}/tool.sh"
-bash -n "${REPO_DIR}/install.sh"
-
-echo "[2/4] Testing install.sh (with backup)..."
-echo "# original bashrc" > "${TMP_HOME}/.bashrc"
-HOME="$TMP_HOME" bash "${REPO_DIR}/install.sh"
-test -f "${TMP_HOME}/.bashrc"
-test -f "${TMP_HOME}/.termux_tool/tool.sh"
-ls "${TMP_HOME}/.termux_config_backups"/.bashrc.* >/dev/null
-
-echo "[3/4] Testing tool.sh explain function..."
-HOME="$TMP_HOME" bash -c '
-  source "$HOME/.termux_tool/tool.sh"
-  out=$(explain "No such file or directory")
-  echo "$out" | grep -q "文件或目录不存在"
-'
-
-echo "[4/4] Testing install.sh --uninstall..."
-HOME="$TMP_HOME" bash "${REPO_DIR}/install.sh" --uninstall
-test ! -d "${TMP_HOME}/.termux_tool"
-grep -q "# original bashrc" "${TMP_HOME}/.bashrc"
-
-echo "ALL TESTS PASSED"
+ROOT="${BASH_SOURCE[0]%/*}"
+[[ "$ROOT" == "${BASH_SOURCE[0]}" ]] && ROOT=.
+ROOT="$(cd -- "$ROOT/.." && pwd -P)"
+for file in "$ROOT/install.sh" "$ROOT/init.sh" "$ROOT/lib/"*.sh; do bash -n "$file"; done
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+HOME="$tmp/home"; mkdir -p "$HOME"
+export HOME
+printf '# user config sentinel\n' > "$HOME/.bashrc"
+bash "$ROOT/install.sh"
+grep -Fq 'user config sentinel' "$HOME/.bashrc"
+grep -Fq 'TERMUX-COMMANDLINE-CONFIG' "$HOME/.bashrc"
+source "$HOME/.termux-commandline-config/init.sh"
+source "$HOME/.termux-commandline-config/init.sh"
+[[ "$(tcc version)" == 'TCC 2.0.0' ]]
+tcc detect | grep -q '^bash_version='
+tcc adapt --show | grep -q '^export TCC_ENV_OS='
+tcc adapt --apply
+[[ -s "$HOME/.termux-commandline-config/environment.generated.sh" ]]
+bash "$ROOT/install.sh" --uninstall
+grep -Fq 'user config sentinel' "$HOME/.bashrc"
+! grep -Fq 'TERMUX-COMMANDLINE-CONFIG' "$HOME/.bashrc"
+printf 'All TCC tests passed.\n'
