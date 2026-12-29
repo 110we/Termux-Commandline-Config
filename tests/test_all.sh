@@ -18,9 +18,12 @@ source "$HOME/.termux-commandline-config/init.sh"
 tcc detect | grep -q '^bash_version='
 tcc detect | grep -q '^package_manager='
 tcc adapt --show | grep -q '^export TCC_ENV_OS='
-tcc dict search grep | grep -q 'grep —'
-tcc dict show chmod | grep -q '修改文件权限'
-tcc dict list 'Bash 代码' | grep -q 'if 条件判断'
+dict_search=$(tcc dict search grep)
+[[ $dict_search == *'grep —'* ]]
+dict_detail=$(tcc dict show chmod)
+[[ $dict_detail == *'修改文件权限'* ]]
+code_entries=$(tcc dict list 'Bash 代码')
+[[ $code_entries == *'if 条件判断'* ]]
 tcc adapt --apply
 [[ -s "$HOME/.termux-commandline-config/environment.generated.sh" ]]
 # A second apply must back up the existing generated profile.
