@@ -65,7 +65,7 @@ tcc_dict_command() {
 tcc_studio() {
   local entry id category command description args example template risk answer file
   local high_risk=0 selected=0
-  [[ -d $TCC_CONFIG_DIR ]] || { printf '请先运行 tcc install。\n' >&2; return 1; }
+  [[ -d $TCC_CONFIG_DIR ]] || { printf '请先运行 bash install.sh 完成安装。\n' >&2; return 1; }
   file="$TCC_CONFIG_DIR/studio.$$.sh"
   (umask 077; printf '#!/usr/bin/env bash\nset -e\n\n' > "$file") || return 1
   printf 'TCC 命令组装台（输入编号添加，输入 done 完成）\n'
