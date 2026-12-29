@@ -63,7 +63,7 @@ tcc_dict_command() {
   esac
 }
 tcc_studio() {
-  local entry id category command description args example template risk answer file
+  local entry id category command description args example template risk answer file high_risk=0
   [[ -d $TCC_CONFIG_DIR ]] || { printf '请先运行 tcc install。\n' >&2; return 1; }
   file="$TCC_CONFIG_DIR/studio.$$.sh"
   (umask 077; printf '#!/usr/bin/env bash\nset -e\n\n' > "$file") || return 1
@@ -95,6 +95,11 @@ tcc_studio() {
   printf '如需执行，请输入“授权执行”；其他输入均取消：'
   IFS= read -r answer || answer=
   if [[ $answer == '授权执行' ]]; then
+    if [[ $high_risk == 1 ]]; then
+      printf '该脚本包含非只读操作。确认已检查影响范围后输入“我已检查风险”：'
+      IFS= read -r answer || answer=
+      [[ $answer == '我已检查风险' ]] || { printf '已取消执行。\\n'; return 0; }
+    fi
     printf '即将执行上方脚本。再次输入“确认执行”继续：'
     IFS= read -r answer || answer=
     if [[ $answer == '确认执行' ]]; then
