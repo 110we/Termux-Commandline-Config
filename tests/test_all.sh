@@ -14,11 +14,21 @@ grep -Fq 'user config sentinel' "$HOME/.bashrc"
 grep -Fq 'TERMUX-COMMANDLINE-CONFIG' "$HOME/.bashrc"
 source "$HOME/.termux-commandline-config/init.sh"
 source "$HOME/.termux-commandline-config/init.sh"
-[[ "$(tcc version)" == 'TCC 2.0.0' ]]
+[[ "$(tcc version)" == 'TCC 2.1.0' ]]
 tcc detect | grep -q '^bash_version='
+tcc detect | grep -q '^package_manager='
 tcc adapt --show | grep -q '^export TCC_ENV_OS='
 tcc adapt --apply
 [[ -s "$HOME/.termux-commandline-config/environment.generated.sh" ]]
+# A second apply must back up the existing generated profile.
+tcc adapt --apply
+compgen -G "$HOME/.termux-commandline-config/environment.generated.sh.bak.*" >/dev/null
+tcc adapt --diff >/dev/null
+# Restore must preserve the pre-restore current version too.
+tcc adapt --restore
+compgen -G "$HOME/.termux-commandline-config/environment.generated.sh.pre-restore.*" >/dev/null
+# Simulate Termux markers and verify profile selection without Android packages.
+TERMUX_VERSION=0.118 PREFIX="$HOME/com.termux/files/usr" tcc adapt --show | grep -q "TCC_PLATFORM=termux"
 bash "$ROOT/install.sh" --uninstall
 grep -Fq 'user config sentinel' "$HOME/.bashrc"
 ! grep -Fq 'TERMUX-COMMANDLINE-CONFIG' "$HOME/.bashrc"
