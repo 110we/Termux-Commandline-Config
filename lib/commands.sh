@@ -9,6 +9,8 @@ Usage:
   tcc adapt --diff            Compare generated code with installed profile
   tcc adapt --apply           Validate, back up, and save generated code
   tcc adapt --restore         Restore the most recent generated-profile backup
+  tcc dict [list|search|show]  Search the Chinese command and code dictionary
+  tcc studio                  Assemble commands, syntax-check, preview, and authorize execution
   tcc version                 Show version
 EOF
 }
@@ -68,6 +70,8 @@ tcc_main() {
     detect) tcc_print_environment ;;
     adapt) tcc_adapt_command "${1:---show}" ;;
     doctor) tcc_doctor ;;
+    dict) tcc_dict_command "$@" ;;
+    studio) tcc_studio ;;
     version) printf 'TCC %s\n' "${TCC_VERSION:-2.1.0}" ;;
     *) printf 'Unknown command: %s\n' "$cmd" >&2; tcc_help; return 2 ;;
   esac
