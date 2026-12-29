@@ -6,7 +6,7 @@ TCC_CONFIG_DIR="${HOME}/.termux-commandline-config"
 TCC_INSTALL_DIR="${BASH_SOURCE[0]%/*}"
 [[ "$TCC_INSTALL_DIR" == "${BASH_SOURCE[0]}" ]] && TCC_INSTALL_DIR=.
 TCC_INSTALL_DIR="$(cd -- "$TCC_INSTALL_DIR" && pwd -P)"
-for _tcc_module in environment adapt commands; do
+for _tcc_module in environment adapt dictionary commands; do
   if [[ -r "$TCC_INSTALL_DIR/lib/${_tcc_module}.sh" ]]; then
     source "$TCC_INSTALL_DIR/lib/${_tcc_module}.sh"
   fi
