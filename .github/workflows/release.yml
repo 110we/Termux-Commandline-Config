@@ -9,21 +9,20 @@ on:
       tag:
         description: "Release tag"
         required: true
-        default: "v1.0.0"
+        default: "v2.0.0"
 
 permissions:
   contents: write
 
 jobs:
   release:
-    name: 验证并发布 Termux-Commandline-Config 发行包
+    name: Verify and package TCC
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 运行全部 Shell 测试
+      - name: Run tests
         run: bash tests/test_all.sh
-
-      - name: 打包发行包与 SHA256SUMS
+      - name: Package source and checksums
         id: pack
         run: |
           TAG="${GITHUB_REF_NAME}"
@@ -35,16 +34,16 @@ jobs:
           mkdir -p out
           tar --exclude='./.git' --exclude='./out' -czf "out/Termux-Commandline-Config-${VER}.tar.gz" .
           (cd out && sha256sum "Termux-Commandline-Config-${VER}.tar.gz" > SHA256SUMS.txt)
-          cat out/SHA256SUMS.txt
-
-      - name: 发布 GitHub Release
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ steps.pack.outputs.tag }}"
-          NOTES="## Termux-Commandline-Config ${TAG}\n\nTermux 命令行增强配置正式发行版（含 \`.bashrc\`、\`tool.sh\`、\`install.sh\`、测试套件与 \`SHA256SUMS.txt\`）。"
+          NOTES="## Termux-Commandline-Config ${TAG}
+
+          Zero-external-dependency Bash environment detection and configuration adapter."
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" out/* --clobber
           else
-            printf '%b\n' "${NOTES}" | gh release create "${TAG}" out/* --title "Termux-Commandline-Config ${TAG}" --notes-file -
+            printf '%s\n' "${NOTES}" | gh release create "${TAG}" out/* --title "Termux-Commandline-Config ${TAG}" --notes-file -
           fi
