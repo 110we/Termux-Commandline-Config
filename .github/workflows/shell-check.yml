@@ -14,5 +14,7 @@ jobs:
       - name: Check Bash syntax
         run: |
           bash -n install.sh init.sh lib/*.sh tests/test_all.sh
+      - name: ShellCheck static analysis
+        run: shellcheck -S warning install.sh init.sh lib/*.sh tests/test_all.sh
       - name: Run isolated test suite
         run: bash tests/test_all.sh

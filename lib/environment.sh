@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Environment discovery. Bash builtins first; optional probes are never installed.
 tcc_detect_environment() {
   TCC_OS=unknown TCC_KERNEL=unknown TCC_ARCH=unknown TCC_SHELL=bash
@@ -12,7 +13,7 @@ tcc_detect_environment() {
   TCC_HAS_TAR=no TCC_HAS_GZIP=no TCC_HAS_OPENSSL=no TCC_HAS_SHA256=no
   TCC_HAS_PROC=no TCC_CAN_WRITE_HOME=no TCC_PACKAGE_MANAGER=none
 
-  local uname_s= uname_m= probe=
+  local uname_s='' uname_m='' probe=''
   if command -v uname >/dev/null 2>&1; then
     uname_s=$(uname -s 2>/dev/null) || uname_s=
     uname_m=$(uname -m 2>/dev/null) || uname_m=

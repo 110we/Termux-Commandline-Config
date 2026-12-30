@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 tcc_help() {
   cat <<'EOF'
 Termux-Commandline-Config (TCC)
@@ -52,7 +53,7 @@ tcc_adapt_command() {
     --restore)
       [[ -d $TCC_CONFIG_DIR && -w $TCC_CONFIG_DIR ]] || { printf 'TCC: config directory unavailable or not writable.\n' >&2; return 1; }
       local backups=( "$target".bak.* )
-      local latest= item stamp
+      local latest='' item stamp
       for item in "${backups[@]}"; do [[ -f $item ]] && latest=$item; done
       [[ -n $latest ]] || { printf 'No profile backup exists.\n' >&2; return 1; }
       stamp=$(date +%Y%m%d%H%M%S 2>/dev/null) || stamp=unknown
@@ -72,7 +73,7 @@ tcc_main() {
     doctor) tcc_doctor ;;
     dict) tcc_dict_command "$@" ;;
     studio) tcc_studio ;;
-    version) printf 'TCC %s\n' "${TCC_VERSION:-2.1.0}" ;;
+    version) printf 'TCC %s\n' "${TCC_VERSION:-2.1.1}" ;;
     *) printf 'Unknown command: %s\n' "$cmd" >&2; tcc_help; return 2 ;;
   esac
 }

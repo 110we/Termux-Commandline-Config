@@ -27,7 +27,7 @@ if [[ ${1:-} == --uninstall ]]; then
 fi
 
 [[ -d $ROOT_DIR/lib ]] || { printf 'Missing lib directory.\n' >&2; exit 1; }
-for file in environment.sh adapt.sh commands.sh; do
+for file in environment.sh adapt.sh commands.sh dictionary.sh; do
   [[ -f "$ROOT_DIR/lib/$file" ]] || { printf 'Missing module: %s\n' "$file" >&2; exit 1; }
 done
 mkdir -p "$TARGET/lib"

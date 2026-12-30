@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # TCC built-in command and code dictionary. Format:
 # id|category|command|description_zh|arguments_zh|example|template|risk
 TCC_DICT_ENTRIES=(
@@ -73,9 +74,9 @@ tcc_studio() {
   while :; do
     printf '\n选择词条编号（done 结束）：'
     IFS= read -r answer || break
-    [[ $answer == done ]] && break
+    [[ $answer == 'done' ]] && break
     local matched=0
-    for entry in "\${TCC_DICT_ENTRIES[@]}"; do
+    for entry in "${TCC_DICT_ENTRIES[@]}"; do
       IFS='|' read -r id category command description args example template risk <<< "$entry"
       if [[ $id == "$answer" ]]; then
         printf '%s\n' "$template" >> "$file"

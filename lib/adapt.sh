@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Generate environment-specific, conservative Bash configuration.
 tcc_generate_profile() {
   tcc_detect_environment

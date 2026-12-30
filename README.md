@@ -1,6 +1,6 @@
 # Termux-Commandline-Config
 
-**TCC 2.1.0** is a zero-external-dependency Bash environment detector and configuration adaptation engine for Termux and compatible Unix-like shells.
+**TCC 2.1.1** is a zero-external-dependency Bash environment detector and configuration adaptation engine for Termux and compatible Unix-like shells.
 
 ## What it does
 
